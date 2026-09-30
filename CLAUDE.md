@@ -86,9 +86,16 @@ yarn install
 
 ## Testing & Quality
 
-- No formal test suite mentioned in documentation
+- No formal test suite upstream; fork regressions live in `tests/` and run against a real container
+  - `tests/qu_stock_change/run.sh`: changing a product's stock QU rescales stored amounts, and is refused
+    without an old => new conversion whenever stock, recipe, shopping list, meal plan or chore amounts
+    reference the product (migration 0258). CI builds `grocy-next:test` and runs it before pushing.
+    Quick local check: `IMAGE=ghcr.io/miguelangel-nubla/grocy-next:<tag> MOUNT_MIGRATIONS=1 tests/qu_stock_change/run.sh`
 - Use PHP-CS-Fixer for code style validation
 - Database migrations are tested by running them on startup
+- Amount semantics: `recipes_pos.amount`, `shopping_list.amount`, `meal_plan.product_amount` and
+  `chores.product_amount` are stored in the product's stock QU; their `qu_id` is display only. The UI
+  converts (`productamountpicker.js`); raw API writes to `objects/*` are stored as given.
 
 ## Branch Management
 
